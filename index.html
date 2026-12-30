@@ -11,7 +11,7 @@ const k=await crypto.subtle.importKey('raw',bytes(token.replace(/-/g,'+').replac
 const data=bytes(payload), plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},k,data.slice(12));
 const page=new TextDecoder().decode(plain);
 history.replaceState(null,'','#'+token);
-document.open();document.write(page);document.close()
+const doc=new DOMParser().parseFromString(page,"text/html");const script=doc.querySelector("script");script.remove();document.head.replaceChildren(...doc.head.childNodes);document.body.replaceChildren(...doc.body.childNodes);const run=document.createElement("script");run.textContent=script.textContent;document.body.appendChild(run)
 }catch{document.getElementById('msg').textContent='Não foi possível abrir. Confira se o link está completo.'}}
 document.querySelector('form').onsubmit=e=>{e.preventDefault();openApp(document.querySelector('input').value.trim().split('#').pop())};
 if(location.hash)openApp(location.hash.slice(1))
